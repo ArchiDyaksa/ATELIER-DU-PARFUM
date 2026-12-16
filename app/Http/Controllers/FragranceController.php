@@ -74,6 +74,9 @@ class FragranceController extends Controller
             $query->where('concentration', $request->input('concentration'));
         }
 
+        // Selalu letakkan parfum yang sudah habis (0 mL) di paling bawah
+        $query->orderByRaw('CASE WHEN remaining_ml <= 0 THEN 1 ELSE 0 END ASC');
+
         // Sorting
         $sort = $request->input('sort', 'brand_asc');
         switch ($sort) {
@@ -1079,7 +1082,8 @@ class FragranceController extends Controller
                     ->orWhere('brand', 'like', '%Burgundy%')
                     ->orWhere('brand', 'like', '%Scarlett%')
                     ->orWhere('brand', 'like', '%Scentco%')
-                    ->orWhere('brand', 'like', '%Saff%');
+                    ->orWhere('brand', 'like', '%Saff%')
+                    ->orWhere('brand', 'like', '%Fraghead%');
             })->orderBy('brand')->orderBy('name')->get();
 
             // Fallback: jika terlalu sedikit, tampilkan semua

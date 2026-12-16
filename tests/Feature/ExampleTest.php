@@ -570,4 +570,43 @@ class ExampleTest extends TestCase
             'rating' => 4.75,
         ]);
     }
+
+    /**
+     * Test empty (0 ml) perfumes are placed at the bottom of the wardrobe list.
+     */
+    public function test_empty_perfumes_are_sorted_to_bottom_of_wardrobe(): void
+    {
+        Perfume::create([
+            'name' => 'Afnan Empty',
+            'brand' => 'Afnan',
+            'concentration' => 'Eau de Parfum',
+            'category' => 'Daily Driver',
+            'size_ml' => 100,
+            'remaining_ml' => 0,
+            'season' => 'All Season',
+            'longevity' => 'Moderate (5-7h)',
+            'sillage' => 'Moderate',
+            'rating' => 4.5,
+        ]);
+
+        Perfume::create([
+            'name' => 'Zara Full',
+            'brand' => 'Zara',
+            'concentration' => 'Eau de Parfum',
+            'category' => 'Daily Driver',
+            'size_ml' => 100,
+            'remaining_ml' => 80,
+            'season' => 'All Season',
+            'longevity' => 'Moderate (5-7h)',
+            'sillage' => 'Moderate',
+            'rating' => 4.5,
+        ]);
+
+        $response = $this->get(route('wardrobe'));
+        $response->assertStatus(200);
+
+        $perfumes = $response->viewData('perfumes');
+        $this->assertEquals('Zara Full', $perfumes->first()->name);
+        $this->assertEquals('Afnan Empty', $perfumes->last()->name);
+    }
 }
